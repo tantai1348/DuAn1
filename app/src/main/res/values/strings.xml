@@ -1,3 +1,33 @@
 <resources>
     <string name="app_name">duAn1</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <!-- Top Bar -->
+    <string name="profile_image_desc">Hình đại diện</string>
+    <string name="favorite_image_desc">Yêu thích</string>
+    <string name="cart_image_desc">Giỏ hàng</string>
+
+    <!-- Search Bar -->
+    <string name="search_hint">Tìm kiếm</string>
+    <string name="search_image_desc">Tìm kiếm</string>
+
+    <!-- Banner -->
+    <string name="banner_desc">Banner</string>
+
+    <!-- Categories -->
+    <string name="category_section_title">Thể loại</string>
+    <string name="category_men">Nam</string>
+    <string name="category_women">Nữ</string>
+    <string name="category_unisex">Unisex</string>
+    <string name="category_bestseller">Bán chạy</string>
+
+    <!-- Product Section -->
+    <string name="featured_collection">Bộ sưu tập nổi bật</string>
+    <string name="see_all">Xem tất cả &gt;</string>
+
+    <!-- Product names -->
+    <string name="product_1_name">Brise Enchantee</string>
+    <string name="product_2_name">Brise Enchantee</string>
+    <string name="product_3_name">Brise Enchantee</string>
+    <string name="product_4_name">Brise Enchantee</string>
 </resources>
