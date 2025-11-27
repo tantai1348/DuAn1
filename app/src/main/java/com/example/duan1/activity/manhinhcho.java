@@ -29,7 +29,7 @@ public class manhinhcho extends AppCompatActivity {
 
         // Chuyển sang LoginActivity sau 3 giây
         new Handler().postDelayed(() -> {
-            Intent intent = new Intent(manhinhcho.this, dangnhap.class);
+            Intent intent = new Intent(manhinhcho.this, DangNhapActivity.class);
             startActivity(intent);
             finish(); // Đóng Splash/Main để không quay lại
         }, 1000); // 3 giây = 3000 ms
