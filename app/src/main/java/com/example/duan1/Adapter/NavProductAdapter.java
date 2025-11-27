@@ -25,10 +25,12 @@ public class NavProductAdapter extends RecyclerView.Adapter<NavProductAdapter.Na
         void onItemClick(Product product, int position);
     }
 
+    // Setter cho listener
     public void setOnItemClickListener(OnItemClickListener listener) {
         this.listener = listener;
     }
 
+    // Constructor
     public NavProductAdapter(List<Product> productList) {
         this.productList = productList;
     }
@@ -45,11 +47,12 @@ public class NavProductAdapter extends RecyclerView.Adapter<NavProductAdapter.Na
     @Override
     public void onBindViewHolder(@NonNull NavProductViewHolder holder, int position) {
         Product product = productList.get(position);
+        if (product == null) return;
 
         // 1. Gán Tên Hãng (Brand)
         holder.tvBrandName.setText(product.getBrand());
 
-        // 2. Gán Tên sản phẩm (SubName)
+        // 2. Gán Tên sản phẩm
         holder.tvSubName.setText(product.getName());
 
         // 3. Gán Dung tích (Lấy size đầu tiên nếu có)
@@ -62,7 +65,7 @@ public class NavProductAdapter extends RecyclerView.Adapter<NavProductAdapter.Na
         // 4. Gán Giá tiền
         holder.tvPriceRaw.setText(String.format(Locale.US, "$%.2f", product.getPrice()));
 
-        // 5. Gán Hình ảnh (Lấy ảnh Raw)
+        // 5. Gán Hình ảnh
         holder.imgProductRaw.setImageResource(product.getImageResource());
 
         // Xử lý click vào toàn bộ item
@@ -74,14 +77,20 @@ public class NavProductAdapter extends RecyclerView.Adapter<NavProductAdapter.Na
 
         // Xử lý click vào trái tim (Yêu thích)
         holder.imgHeartItem.setOnClickListener(v -> {
-            // Xử lý logic yêu thích tại đây (VD: đổi màu trái tim)
-            holder.imgHeartItem.setImageResource(R.drawable.trai_tim); // Cần icon trái tim đỏ nếu muốn đổi
+            // Ví dụ: đổi icon trái tim khi click
+            holder.imgHeartItem.setImageResource(R.drawable.trai_tim);
         });
     }
 
     @Override
     public int getItemCount() {
         return productList != null ? productList.size() : 0;
+    }
+
+    // 🔹 Thêm phương thức updateData để hỗ trợ tìm kiếm/lọc
+    public void updateData(List<Product> newProductList) {
+        this.productList = newProductList;
+        notifyDataSetChanged();
     }
 
     // ViewHolder ánh xạ các view trong item_navproduct.xml
