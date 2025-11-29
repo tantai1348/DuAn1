@@ -76,12 +76,12 @@
 
             <ImageView
                 android:id="@+id/btnDecrease"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:src="@drawable/minus"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:background="@drawable/bg_quantity_button"
                 android:contentDescription="Giảm số lượng"
-                android:padding="6dp"/>
+                android:padding="6dp"
+                android:src="@drawable/minus" />
 
             <TextView
                 android:id="@+id/tvQuantity"
@@ -97,8 +97,8 @@
 
             <ImageView
                 android:id="@+id/btnIncrease"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:src="@drawable/plus"
                 android:background="@drawable/bg_quantity_button"
                 android:contentDescription="Tăng số lượng"

@@ -18,7 +18,9 @@
         <activity
             android:name=".activity.admin.AdminActivity"
             android:exported="false" />
-
+        <activity
+            android:name=".activity.admin.AddOrEditProductActivity"
+            android:exported="false" />
         <activity
             android:name=".activity.DangKyActivity"
             android:exported="false" />
@@ -39,6 +41,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
     </application>
 
 </manifest>
