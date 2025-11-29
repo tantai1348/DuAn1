@@ -3,22 +3,7 @@ package com.example.duan1.model;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
-
-// ----- GHI CHÚ QUAN TRỌNG VỀ FIREBASE -----
-// 1. Để Firebase Firestore có thể tự động chuyển đổi dữ liệu,
-//    bạn BẮT BUỘC phải thêm một constructor rỗng (không tham số):
-//    public Product() {
-//        // Cần cho Firebase
-//    }
-//
-// 2. Firebase không lưu trữ ảnh (R.drawable.product_1).
-//    Bạn sẽ cần đổi kiểu dữ liệu của 'imageResource' từ 'int' thành 'String'.
-//    Trường 'String' này sẽ lưu URL của ảnh (sau khi bạn upload lên Firebase Storage).
-//    private String imageUrl;
-//    public String getImageUrl() { return imageUrl; }
-//    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
-//
-// Mình đang giữ 'int imageResource' để code của bạn chạy được với dữ liệu local hiện tại.
+import java.util.Locale; // Cần cho việc định dạng (hoặc cho các hàm phụ trợ)
 
 // Implement 'Serializable' để có thể gửi cả đối tượng này qua Intent
 public class Product implements Serializable {
@@ -30,10 +15,18 @@ public class Product implements Serializable {
     private String description;
     private String brand;
     private String origin; // Xuất xứ
-    private float rating;
-    private int ratingCount;
+
+    // ✅ THUỘC TÍNH ĐÁNH GIÁ MỚI (đã đổi tên)
+    private float rating; // Điểm trung bình (Average Rating)
+    private int ratingCount; // Số lượng đánh giá
+
     private List<String> availableSizes; // Danh sách các size
     private int backgroundColor; // Màu nền cho item ở trang chủ
+
+    // 1. ✅ CONSTRUCTOR RỖNG (BẮT BUỘC CHO FIREBASE)
+    public Product() {
+        // Cần cho Firebase Firestore để tự động chuyển đổi dữ liệu
+    }
 
     // Constructor để tạo dữ liệu (hiện tại)
     public Product(String id, String name, int imageResource, double price,
@@ -54,7 +47,6 @@ public class Product implements Serializable {
     }
 
     // --- Getters cho tất cả các trường ---
-    // (Firebase cũng yêu cầu getters public)
 
     public String getId() {
         return id;
@@ -84,10 +76,12 @@ public class Product implements Serializable {
         return origin;
     }
 
+    // Đã có: public float getRating() { return rating; }
     public float getRating() {
         return rating;
     }
 
+    // Đã có: public int getRatingCount() { return ratingCount; }
     public int getRatingCount() {
         return ratingCount;
     }
@@ -98,5 +92,77 @@ public class Product implements Serializable {
 
     public int getBackgroundColor() {
         return backgroundColor;
+    }
+
+    // --- ✅ Setters cho tất cả các trường (BẮT BUỘC CHO FIREBASE) ---
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setImageResource(int imageResource) {
+        this.imageResource = imageResource;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setBrand(String brand) {
+        this.brand = brand;
+    }
+
+    public void setOrigin(String origin) {
+        this.origin = origin;
+    }
+
+    // ✅ Setter cho Đánh giá (Rating và RatingCount)
+    public void setRating(float rating) {
+        this.rating = rating;
+    }
+
+    public void setRatingCount(int ratingCount) {
+        this.ratingCount = ratingCount;
+    }
+
+    public void setAvailableSizes(List<String> availableSizes) {
+        this.availableSizes = availableSizes;
+    }
+
+    public void setBackgroundColor(int backgroundColor) {
+        this.backgroundColor = backgroundColor;
+    }
+
+    // --- ✅ LOGIC XỬ LÝ ĐÁNH GIÁ MỚI (Không xóa mà thêm mới) ---
+
+    /**
+     * Cập nhật điểm đánh giá trung bình và số lượng đánh giá khi có đánh giá mới.
+     * @param newRating Điểm sao mới từ 1 đến 5.
+     */
+    public void addReview(int newRating) {
+        // Tổng điểm hiện tại = Điểm trung bình * Số lượng đánh giá
+        double currentTotalScore = this.rating * this.ratingCount;
+
+        // Tổng điểm mới
+        double newTotalScore = currentTotalScore + newRating;
+
+        // Tăng số lượng đánh giá
+        this.ratingCount++;
+
+        // Tính lại điểm trung bình
+        this.rating = (float) (newTotalScore / this.ratingCount);
+
+        // Giới hạn điểm trung bình ở 5.0
+        if (this.rating > 5.0f) {
+            this.rating = 5.0f;
+        }
     }
 }

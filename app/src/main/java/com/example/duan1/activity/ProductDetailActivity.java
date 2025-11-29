@@ -12,10 +12,11 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
+import com.example.duan1.activity.MainActivity; // ✅ Cần import MainActivity
 import com.example.duan1.R;
 import com.example.duan1.model.Product;
-import com.example.duan1.model.OrderItem; // Cần import OrderItem
- import com.example.duan1.activity.CartManager;// ✅ Đã thêm import CartManager
+import com.example.duan1.model.OrderItem;
+import com.example.duan1.activity.CartManager;
 
 import java.util.List;
 import java.util.Locale;
@@ -28,8 +29,6 @@ public class ProductDetailActivity extends AppCompatActivity {
     private TextView tvProductNameDetail, tvPrice, tvQuantity, tvDescription;
     private TextView tvRatingScore, tvRatingCount, tvBrand, tvOrigin, tvViewReviews;
     private Spinner spinnerSize;
-
-    // THÊM CARDVIEW CHO CÁC NÚT Ở DƯỚI
     private CardView btnAddToCart, btnBuyNow;
 
     // Data
@@ -47,6 +46,17 @@ public class ProductDetailActivity extends AppCompatActivity {
         setupListeners();
     }
 
+    /**
+     * Phương thức quan trọng để cập nhật điểm đánh giá sau khi quay lại từ ReviewFragment.
+     * Vì ProductDetailActivity và ReviewFragment cùng chia sẻ một đối tượng Product (currentProduct),
+     * các thay đổi trong ReviewFragment sẽ được phản ánh tại đây.
+     */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateRatingUI(); // ✅ Cập nhật lại điểm đánh giá và số lượng sau khi quay lại
+    }
+
     private void initViews() {
         imgProductDetail = findViewById(R.id.imgProductDetail);
         imgBack = findViewById(R.id.imgBack);
@@ -61,11 +71,12 @@ public class ProductDetailActivity extends AppCompatActivity {
         tvQuantity = findViewById(R.id.tvQuantity);
         tvDescription = findViewById(R.id.tvDescription);
 
+        // Ánh xạ các thành phần liên quan đến Rating
         tvRatingScore = findViewById(R.id.tvRatingScore);
         tvRatingCount = findViewById(R.id.tvRatingCount);
         tvBrand = findViewById(R.id.tvBrand);
         tvOrigin = findViewById(R.id.tvOrigin);
-        tvViewReviews = findViewById(R.id.tvViewReviews);
+        tvViewReviews = findViewById(R.id.tvViewReviews); // Nút chuyển sang đánh giá
 
         spinnerSize = findViewById(R.id.spinnerSize);
 
@@ -75,6 +86,7 @@ public class ProductDetailActivity extends AppCompatActivity {
 
 
     private void loadProductData() {
+        // Lấy dữ liệu sản phẩm từ Intent
         currentProduct = (Product) getIntent().getSerializableExtra("PRODUCT_DETAIL");
 
         if (currentProduct == null) {
@@ -84,19 +96,32 @@ public class ProductDetailActivity extends AppCompatActivity {
         }
 
         imgProductDetail.setImageResource(currentProduct.getImageResource());
-
         tvProductNameDetail.setText(currentProduct.getName());
         tvDescription.setText(currentProduct.getDescription());
 
+        // Cập nhật UI lần đầu
         updatePrice();
+        updateRatingUI(); // Hiển thị điểm rating ban đầu
 
-        tvRatingScore.setText(String.format(Locale.US, "⭐ %.1f", currentProduct.getRating()));
-        tvRatingCount.setText(String.format(Locale.US, "(%d)", currentProduct.getRatingCount()));
         tvBrand.setText(currentProduct.getBrand());
         tvOrigin.setText(currentProduct.getOrigin());
 
         setupSizeSpinner(currentProduct.getAvailableSizes());
     }
+
+    /**
+     * Hàm riêng biệt để cập nhật điểm đánh giá và số lượng đánh giá.
+     */
+    private void updateRatingUI() {
+        if (currentProduct == null) {
+            return;
+        }
+        // Hiển thị điểm rating (làm tròn 1 chữ số thập phân)
+        tvRatingScore.setText(String.format(Locale.US, "⭐ %.1f", currentProduct.getRating()));
+        // Hiển thị số lượng đánh giá
+        tvRatingCount.setText(String.format(Locale.US, "(%d)", currentProduct.getRatingCount()));
+    }
+
 
     private void updatePrice() {
         if (currentProduct == null) {
@@ -111,11 +136,12 @@ public class ProductDetailActivity extends AppCompatActivity {
 
     private void setupSizeSpinner(List<String> sizes) {
         if (sizes == null || sizes.isEmpty()) {
-            if (spinnerSize.getParent() instanceof View) {
-                ((View) spinnerSize.getParent()).setVisibility(View.GONE);
-            } else {
-                spinnerSize.setVisibility(View.GONE);
+            // Ẩn Spinner nếu không có size
+            View parent = (View) spinnerSize.getParent();
+            if (parent != null) {
+                parent.setVisibility(View.GONE);
             }
+            spinnerSize.setVisibility(View.GONE);
             return;
         }
 
@@ -125,7 +151,6 @@ public class ProductDetailActivity extends AppCompatActivity {
                 sizes
         );
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-
         spinnerSize.setAdapter(adapter);
     }
 
@@ -133,24 +158,35 @@ public class ProductDetailActivity extends AppCompatActivity {
         // Nút back
         imgBack.setOnClickListener(v -> finish());
 
-        // Nút favorite
+        // Nút favorite (Chưa có logic lưu trữ)
         imgFavorite.setOnClickListener(v -> {
             isFavorite = !isFavorite;
+            // TODO: Cập nhật UI icon favorite và lưu vào DB/Shared Preferences
             Toast.makeText(this,
                     isFavorite ? "Đã thêm vào yêu thích" : "Đã xóa khỏi yêu thích",
                     Toast.LENGTH_SHORT).show();
         });
 
-        // ✅ Nút giỏ hàng: CHUYỂN QUA MAINACTIVITY
+        // Nút giỏ hàng: CHUYỂN QUA MAINACTIVITY MỞ CARTFRAGMENT
         imgCart.setOnClickListener(v -> {
             Intent intent = new Intent(ProductDetailActivity.this, MainActivity.class);
             intent.putExtra("NAVIGATE_TO", "CART");
             startActivity(intent);
         });
 
-        // Nút Xem đánh giá
+        /**
+         * ✅ Nút Xem đánh giá: CHUYỂN QUA MAINACTIVITY MỞ REVIEWFRAGMENT
+         * Truyền đối tượng Product để ReviewFragment có thể cập nhật điểm đánh giá.
+         */
         tvViewReviews.setOnClickListener(v -> {
-            Toast.makeText(this, "Mở màn hình đánh giá", Toast.LENGTH_SHORT).show();
+            if (currentProduct != null) {
+                Intent intent = new Intent(ProductDetailActivity.this, MainActivity.class);
+                intent.putExtra("NAVIGATE_TO", "REVIEW");
+                intent.putExtra("PRODUCT_DATA", currentProduct);
+                startActivity(intent);
+            } else {
+                Toast.makeText(this, "Không có dữ liệu sản phẩm để đánh giá", Toast.LENGTH_SHORT).show();
+            }
         });
 
         // Giảm số lượng
@@ -164,21 +200,20 @@ public class ProductDetailActivity extends AppCompatActivity {
 
         // Tăng số lượng
         btnIncrease.setOnClickListener(v -> {
-            if (quantity < 99) {
+            if (quantity < 99) { // Giới hạn 99
                 quantity++;
                 tvQuantity.setText(String.valueOf(quantity));
                 updatePrice();
             }
         });
 
-        // ✅ Nút thêm vào giỏ hàng (CardView) - LƯU DỮ LIỆU VÀO CARTMANAGER
+        // Nút thêm vào giỏ hàng
         btnAddToCart.setOnClickListener(v -> {
             String selectedSize = "N/A";
             if(spinnerSize.getSelectedItem() != null) {
                 selectedSize = spinnerSize.getSelectedItem().toString();
             }
 
-            // 1. TẠO ĐỐI TƯỢNG ORDERITEM
             OrderItem newItem = new OrderItem(
                     currentProduct,
                     quantity,
@@ -186,7 +221,7 @@ public class ProductDetailActivity extends AppCompatActivity {
                     currentProduct.getPrice() * quantity
             );
 
-            // 2. LƯU VÀO CARTMANAGER STATIC
+            // TODO: Thay thế CartManager tĩnh bằng DB/ViewModel cho ứng dụng lớn hơn
             CartManager.cartList.add(newItem);
 
             Toast.makeText(this,
@@ -194,7 +229,7 @@ public class ProductDetailActivity extends AppCompatActivity {
                     Toast.LENGTH_SHORT).show();
         });
 
-        // Nút mua ngay (CardView)
+        // Nút mua ngay
         btnBuyNow.setOnClickListener(v -> {
             String selectedSize = "N/A";
             if(spinnerSize.getSelectedItem() != null) {
@@ -204,6 +239,7 @@ public class ProductDetailActivity extends AppCompatActivity {
             Toast.makeText(this,
                     "Mua ngay " + quantity + " sản phẩm (" + selectedSize + ")",
                     Toast.LENGTH_SHORT).show();
+            // TODO: Bắt đầu quy trình thanh toán (Checkout Activity)
         });
     }
 }
