@@ -46,7 +46,7 @@
             android:id="@+id/icHeart"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/heart"
+            android:src="@drawable/trai_tim"
             android:contentDescription="Yêu thích" />
 
         <!-- Icon giỏ hàng -->
@@ -55,7 +55,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_marginStart="12dp"
-            android:src="@drawable/cart"
+            android:src="@drawable/bag"
             android:contentDescription="Giỏ hàng" />
     </LinearLayout>
 
@@ -111,12 +111,12 @@
             android:id="@+id/btnThanhToan"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:text="Thanh toán"
+            android:text="Thanh Toán"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold"
             android:textAllCaps="false"
             android:layout_marginTop="12dp"
-            android:background="@drawable/bg_button_black" />
+            android:backgroundTint="#FF000000" />
     </LinearLayout>
 </RelativeLayout>

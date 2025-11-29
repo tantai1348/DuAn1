@@ -1,6 +1,5 @@
 package com.example.duan1.Adapter;
 
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,13 +10,13 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide; // Nhớ thêm import Glide
 import com.example.duan1.R;
 import com.example.duan1.model.OrderItem;
 
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
-
 
 public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder> {
 
@@ -42,7 +41,18 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
         final OrderItem item = cartList.get(position);
         final int currentPosition = holder.getAbsoluteAdapterPosition();
 
-        holder.imgProduct.setImageResource(item.getImageRes());
+        // --- 1. SỬA ĐỔI: Load ảnh bằng Glide ---
+        // Kiểm tra nếu có link ảnh thì dùng Glide, không thì dùng ảnh mặc định
+        if (item.getImageUrl() != null && !item.getImageUrl().isEmpty()) {
+            Glide.with(holder.itemView.getContext())
+                    .load(item.getImageUrl())
+                    .placeholder(R.drawable.product_1) // Ảnh chờ khi đang tải
+                    .error(R.drawable.product_1)       // Ảnh lỗi nếu link hỏng
+                    .into(holder.imgProduct);
+        } else {
+            holder.imgProduct.setImageResource(R.drawable.product_1);
+        }
+
         holder.tvName.setText(item.getProductName());
         holder.tvVolume.setText(item.getVolume());
 
@@ -51,7 +61,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
 
         holder.tvQuantity.setText(String.valueOf(item.getQuantity()));
 
-        // --- 1. Nút Xóa Sản phẩm (tvDelete) ---
+        // --- Nút Xóa Sản phẩm (tvDelete) ---
         if (holder.tvDelete != null) {
             holder.tvDelete.setOnClickListener(v -> {
                 if (currentPosition != RecyclerView.NO_POSITION) {
@@ -64,7 +74,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
             });
         }
 
-        // --- 2. Nút Giảm số lượng (btnDecrease) ---
+        // --- Nút Giảm số lượng (btnDecrease) ---
         if (holder.btnDecrease != null) {
             holder.btnDecrease.setOnClickListener(v -> {
                 if (item.getQuantity() > 1) {
@@ -81,7 +91,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
             });
         }
 
-        // --- 3. Nút Tăng số lượng (btnIncrease) ---
+        // --- Nút Tăng số lượng (btnIncrease) ---
         if (holder.btnIncrease != null) {
             holder.btnIncrease.setOnClickListener(v -> {
                 item.increaseQuantity();
@@ -102,33 +112,25 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
 
     // --- Phương thức hỗ trợ định dạng tiền tệ Đô la Mỹ ($) ---
     private String formatCurrency(double amount) {
-        // Sử dụng Locale.US để định dạng $ và dấu phẩy/chấm theo chuẩn Mỹ
         NumberFormat format = NumberFormat.getCurrencyInstance(Locale.US);
-
-        // Đảm bảo luôn có 2 số thập phân (ví dụ: $1,234.00)
         format.setMaximumFractionDigits(2);
-        format.setMinimumFractionDigits(2); // Thêm dòng này để đảm bảo .00 nếu số nguyên
-
+        format.setMinimumFractionDigits(2);
         return format.format(amount);
     }
 
     static class CartViewHolder extends RecyclerView.ViewHolder {
         ImageView imgProduct;
         TextView tvName, tvVolume, tvPrice, tvQuantity;
-
         ImageView tvDelete;
         ImageView btnDecrease, btnIncrease;
 
         public CartViewHolder(@NonNull View itemView) {
             super(itemView);
-
             imgProduct = itemView.findViewById(R.id.imgProduct);
             tvName = itemView.findViewById(R.id.tvName);
             tvVolume = itemView.findViewById(R.id.tvVolume);
-
             tvPrice = itemView.findViewById(R.id.tvPrice);
             tvQuantity = itemView.findViewById(R.id.tvQuantity);
-
             tvDelete = itemView.findViewById(R.id.tvDelete);
             btnDecrease = itemView.findViewById(R.id.btnDecrease);
             btnIncrease = itemView.findViewById(R.id.btnIncrease);

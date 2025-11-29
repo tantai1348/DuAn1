@@ -8,38 +8,25 @@ public class OrderItem implements Serializable {
     private String volume;
     private double unitPrice;
     private int quantity;
-    private int imageRes;
-    private double totalPrice; // Lưu trữ tổng giá (để truy cập nhanh)
+    private String imageUrl; // Đổi từ int sang String
+    private double totalPrice;
 
-    // 🔹 Constructor rỗng
     public OrderItem() {}
 
-    // ✅ Constructor tiện ích (Dùng khi thêm sản phẩm từ Product sang giỏ hàng)
-    // Cần đảm bảo class Product có các getter tương ứng (getId, getName, getPrice, getImageResource)
+    // Constructor dùng khi thêm vào giỏ
     public OrderItem(Product product, int quantity, String volume, double totalPrice) {
         this.productId = product.getId();
-        this.productName = product.getName();
+        //  SỬA: getName() -> getProductName()
+        this.productName = product.getProductName();
         this.volume = volume;
         this.unitPrice = product.getPrice();
         this.quantity = quantity;
-        this.imageRes = product.getImageResource();
+        //  SỬA: Lấy URL ảnh
+        this.imageUrl = product.getImageUrl();
         this.totalPrice = totalPrice;
     }
 
-    // 🔹 Constructor đầy đủ
-    public OrderItem(String productId, String productName, String volume,
-                     double unitPrice, int quantity, int imageRes) {
-        this.productId = productId;
-        this.productName = productName;
-        this.volume = volume;
-        this.unitPrice = unitPrice;
-        this.quantity = quantity;
-        this.imageRes = imageRes;
-        this.totalPrice = unitPrice * quantity;
-    }
-
-    // --- Getters & Setters ---
-
+    // Getters & Setters
     public String getProductId() { return productId; }
     public void setProductId(String productId) { this.productId = productId; }
 
@@ -55,32 +42,22 @@ public class OrderItem implements Serializable {
     public int getQuantity() { return quantity; }
     public void setQuantity(int quantity) { this.quantity = quantity; }
 
-    public int getImageRes() { return imageRes; }
-    public void setImageRes(int imageRes) { this.imageRes = imageRes; }
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 
     public double getTotalPrice() { return totalPrice; }
     public void setTotalPrice(double totalPrice) { this.totalPrice = totalPrice; }
 
-    // --- Helper methods (Không cần @Override) ---
+    public double getTotal() { return this.unitPrice * this.quantity; }
 
-    // Tính tổng giá trị của mặt hàng này
-    public double getTotal() {
-        // Tốt nhất là tính lại để đảm bảo totalPrice luôn được cập nhật chính xác
-        return this.unitPrice * this.quantity;
-    }
-
-    // Tăng số lượng
     public void increaseQuantity() {
         this.quantity++;
-        // Cập nhật tổng giá sau khi thay đổi số lượng
         this.totalPrice = this.unitPrice * this.quantity;
     }
 
-    // Giảm số lượng
     public void decreaseQuantity() {
         if (this.quantity > 1) {
             this.quantity--;
-            // Cập nhật tổng giá sau khi thay đổi số lượng
             this.totalPrice = this.unitPrice * this.quantity;
         }
     }

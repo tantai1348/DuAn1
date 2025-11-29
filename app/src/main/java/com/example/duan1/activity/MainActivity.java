@@ -39,7 +39,7 @@ public class MainActivity extends AppCompatActivity {
         // Ánh xạ Bottom Navigation
         bottomNav = findViewById(R.id.bottomNav);
 
-        // ✅ Xử lý Intent đến từ các Activity khác (Ưu tiên)
+        //  Xử lý Intent đến từ các Activity khác (Ưu tiên)
         if (!handleIncomingIntent()) {
             // Nếu không có tín hiệu đặc biệt, thì tiếp tục xử lý bình thường
 
@@ -57,7 +57,7 @@ public class MainActivity extends AppCompatActivity {
                     replaceFragment(new CartFragment()); // ✅ Bỏ comment
                     return true;
                 } else if (itemId == R.id.nav_user) {
-                    // replaceFragment(new UserFragment());
+                    replaceFragment(new com.example.duan1.fragment.ProfileFragment());
                     return true;
                 }
                 return false;

@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide; // Nhớ thêm import Glide
 import com.example.duan1.R;
 import com.example.duan1.model.Product;
 
@@ -50,10 +51,14 @@ public class NavProductAdapter extends RecyclerView.Adapter<NavProductAdapter.Na
         if (product == null) return;
 
         // 1. Gán Tên Hãng (Brand)
-        holder.tvBrandName.setText(product.getBrand());
+        if (product.getBrand() != null) {
+            holder.tvBrandName.setText(product.getBrand());
+        } else {
+            holder.tvBrandName.setText("No Brand");
+        }
 
-        // 2. Gán Tên sản phẩm
-        holder.tvSubName.setText(product.getName());
+        // 2. Gán Tên sản phẩm (SỬA: getName -> getProductName)
+        holder.tvSubName.setText(product.getProductName());
 
         // 3. Gán Dung tích (Lấy size đầu tiên nếu có)
         if (product.getAvailableSizes() != null && !product.getAvailableSizes().isEmpty()) {
@@ -65,8 +70,16 @@ public class NavProductAdapter extends RecyclerView.Adapter<NavProductAdapter.Na
         // 4. Gán Giá tiền
         holder.tvPriceRaw.setText(String.format(Locale.US, "$%.2f", product.getPrice()));
 
-        // 5. Gán Hình ảnh
-        holder.imgProductRaw.setImageResource(product.getImageResource());
+        // 5. Gán Hình ảnh (SỬA: Dùng Glide load URL)
+        if (product.getImageUrl() != null && !product.getImageUrl().isEmpty()) {
+            Glide.with(holder.itemView.getContext())
+                    .load(product.getImageUrl())
+                    .placeholder(R.drawable.product_1) // Ảnh chờ
+                    .error(R.drawable.product_1)       // Ảnh lỗi
+                    .into(holder.imgProductRaw);
+        } else {
+            holder.imgProductRaw.setImageResource(R.drawable.product_1);
+        }
 
         // Xử lý click vào toàn bộ item
         holder.itemView.setOnClickListener(v -> {
@@ -87,7 +100,7 @@ public class NavProductAdapter extends RecyclerView.Adapter<NavProductAdapter.Na
         return productList != null ? productList.size() : 0;
     }
 
-    // 🔹 Thêm phương thức updateData để hỗ trợ tìm kiếm/lọc
+    // Phương thức updateData để hỗ trợ tìm kiếm/lọc
     public void updateData(List<Product> newProductList) {
         this.productList = newProductList;
         notifyDataSetChanged();
