@@ -1,16 +1,16 @@
 package com.example.duan1.fragment;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.ImageView; // Import thêm cho nút Back
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -18,21 +18,35 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.duan1.Adapter.CartAdapter;
 import com.example.duan1.R;
 import com.example.duan1.model.OrderItem;
-import com.example.duan1.activity.CartManager;
+import com.example.duan1.CartManager; // Sử dụng CartManager mới
+import com.example.duan1.activity.MainActivity;
+import com.example.duan1.model.Product;
+import com.example.duan1.model.Invoice;
+import com.example.duan1.model.InvoiceDetail;
+import com.example.duan1.model.DBManager;
+
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 public class CartFragment extends Fragment {
 
     private RecyclerView recyclerView;
     private TextView tvTongTien;
     private Button btnThanhToan;
-    private ImageView icBack; // ✅ Khai báo cho nút Back
+    private ImageView icBack;
 
     private CartAdapter adapter;
-    private List<OrderItem> cartList = new ArrayList<>();
+    private List<OrderItem> cartList;
+    private CartManager cartManager; // Khai báo CartManager
+
+    private static final String CURRENT_CUSTOMER_ID = "CUST_KH_123";
+    private static final String CURRENT_EMPLOYEE_ID = "EMP_DUMMY_000";
+
+    private final NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance(new Locale("vi", "VN"));
 
     public CartFragment() {}
 
@@ -41,87 +55,152 @@ public class CartFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_cart, container, false);
 
-        // 1. Ánh xạ View
+        cartManager = CartManager.getInstance();
+
+        // 1. TẢI GIỎ HÀNG TỪ SharedPreferences KHI KHỞI TẠO
+        if (getContext() != null) {
+            cartManager.loadCart(getContext());
+        }
+
         recyclerView = view.findViewById(R.id.recyclerViewCart);
         tvTongTien = view.findViewById(R.id.tvTongTien);
         btnThanhToan = view.findViewById(R.id.btnThanhToan);
-        icBack = view.findViewById(R.id.icBack); // ✅ Ánh xạ nút Back
+        icBack = view.findViewById(R.id.icBack);
 
-        // 2. Lấy dữ liệu
-        // Dùng reference tĩnh, đảm bảo dữ liệu mới nhất
-        this.cartList = CartManager.cartList;
+        // 2. Lấy danh sách giỏ hàng từ CartManager (đã được load)
+        this.cartList = cartManager.getCartList();
 
-        // 3. Setup RecyclerView
-        // Truyền hàm updateTotal vào Adapter để cập nhật tổng tiền mỗi khi số lượng/xóa item thay đổi
-        adapter = new CartAdapter(cartList, this::updateTotal);
+        // 3. Sử dụng hàm callback mới để xử lý thay đổi giỏ hàng (bao gồm lưu SharedPreferences)
+        adapter = new CartAdapter(cartList, this::onCartChanged);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(adapter);
+
+        updateTotal();
+        setupListeners();
 
         return view;
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        setupListeners();
+    /**
+     * Hàm được gọi bởi CartAdapter sau khi tăng, giảm, hoặc xóa sản phẩm.
+     * Hàm này chịu trách nhiệm lưu thay đổi vào SharedPreferences.
+     */
+    private void onCartChanged() {
+        updateTotal();
+        // LƯU THAY ĐỔI VÀO SharedPreferences sau khi Adapter thay đổi dữ liệu
+        if (getContext() != null) {
+            cartManager.saveCart(getContext());
+        }
     }
+
 
     @Override
     public void onResume() {
         super.onResume();
-        // Cập nhật giỏ hàng và tổng tiền mỗi khi Fragment được hiển thị lại
-        // (Ví dụ: sau khi thêm sản phẩm từ ProductDetailActivity)
+        // Tải lại dữ liệu (đảm bảo cập nhật nếu có thao tác từ Activity khác)
+        if (getContext() != null) {
+            cartManager.loadCart(getContext());
+        }
         if (adapter != null) {
             adapter.notifyDataSetChanged();
         }
         updateTotal();
     }
 
+    private void updateTotal() {
+        double totalVND = 0;
+        for (OrderItem item : cartList) {
+            // Đảm bảo OrderItem.getTotalPrice() tính đúng tổng tiền
+            totalVND += item.getTotalPrice();
+        }
+
+        String formattedPrice = currencyFormatter.format(totalVND);
+        tvTongTien.setText(formattedPrice);
+    }
+
     private void setupListeners() {
-        // ✅ Xử lý nút Back (Quay lại màn hình trước đó)
         icBack.setOnClickListener(v -> {
             if (getParentFragmentManager() != null) {
                 getParentFragmentManager().popBackStack();
             }
         });
 
-        // Xử lý nút Thanh toán
         btnThanhToan.setOnClickListener(v -> handleCheckout());
     }
 
     private void handleCheckout() {
         if (cartList.isEmpty()) {
-            Toast.makeText(getContext(), "Giỏ hàng trống. Vui lòng thêm sản phẩm.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), "Giỏ hàng trống! Vui lòng thêm sản phẩm.", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // TODO: Chuyển sang Checkout Activity hoặc Fragment xác nhận đơn hàng
-        Toast.makeText(getContext(), "Tiến hành thanh toán tổng cộng: " + tvTongTien.getText().toString(), Toast.LENGTH_LONG).show();
+        String newInvoiceId = "HD" + System.currentTimeMillis();
+        double totalAmountVND = 0;
 
-        // Sau khi thanh toán thành công (Giả lập):
-        // CartManager.cartList.clear();
-        // if (adapter != null) adapter.notifyDataSetChanged();
-        // updateTotal();
-    }
+        List<InvoiceDetail> invoiceDetails = new ArrayList<>();
 
-    /**
-     * Tính toán tổng tiền của tất cả các mặt hàng trong giỏ và cập nhật UI.
-     */
-    public void updateTotal() {
-        double total = 0;
         for (OrderItem item : cartList) {
-            // Lấy tổng giá trị của item (số lượng * giá đơn vị)
-            total += item.getTotal();
+            Product p = item.getProduct();
+
+            if (p != null) {
+                // ... [Giữ nguyên logic tạo hóa đơn và cập nhật tồn kho] ...
+                totalAmountVND += item.getTotalPrice();
+
+                InvoiceDetail detail = new InvoiceDetail(
+                        UUID.randomUUID().toString(),
+                        newInvoiceId,
+                        p.getId(),
+                        item.getQuantity(),
+                        p.getPrice()
+                );
+                invoiceDetails.add(detail);
+
+                int newQuantity = p.getQuantity() - item.getQuantity();
+                if (newQuantity < 0) newQuantity = 0;
+                p.setQuantity(newQuantity);
+                DBManager.getInstance().saveProduct(p);
+            }
         }
 
-        // Khởi tạo định dạng tiền tệ Mỹ
-        NumberFormat format = NumberFormat.getCurrencyInstance(Locale.US);
-        format.setMaximumFractionDigits(2);
-        format.setMinimumFractionDigits(2);
+        if (invoiceDetails.isEmpty()) {
+            Toast.makeText(getContext(), "Không tìm thấy sản phẩm hợp lệ để thanh toán.", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-        String formattedTotal = format.format(total);
+        Invoice newInvoice = new Invoice(
+                newInvoiceId,
+                CURRENT_CUSTOMER_ID,
+                CURRENT_EMPLOYEE_ID,
+                new Date(),
+                "Hoàn thành",
+                totalAmountVND
+        );
 
-        // ✅ Cập nhật TextView: Chỉ cần hiển thị giá trị tiền tệ
-        tvTongTien.setText(formattedTotal);
+        boolean invoiceSaved = DBManager.getInstance().addInvoice(newInvoice, invoiceDetails);
+
+        if (invoiceSaved) {
+            // ✅ SỬA: Xóa giỏ hàng khỏi bộ nhớ và SharedPreferences
+            if (getContext() != null) {
+                cartManager.clearCart(getContext());
+            }
+
+            // Cập nhật UI
+            cartList.clear();
+            if (adapter != null) {
+                adapter.notifyDataSetChanged();
+            }
+            updateTotal();
+
+            Toast.makeText(getContext(), "Thanh toán thành công! Vui lòng đánh giá sản phẩm.", Toast.LENGTH_LONG).show();
+
+            if (getActivity() != null) {
+                Intent intent = new Intent(getActivity(), MainActivity.class);
+                intent.putExtra("NAVIGATE_TO", "PRODUCT_LIST_TO_REVIEW");
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(intent);
+            }
+        } else {
+            Toast.makeText(getContext(), "Thanh toán thất bại. Lỗi lưu trữ dữ liệu.", Toast.LENGTH_LONG).show();
+        }
     }
 }

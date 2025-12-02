@@ -142,19 +142,17 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:numStars="5"
-                    android:stepSize="1.0"
+                    android:stepSize="0.5"
                     android:rating="0"
                     style="@style/YellowRatingBar"
-                    android:theme="@style/YellowRatingBar" />
-
-                <TextView
-                    android:id="@+id/tvRatingStatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="(Vui lòng chọn sao)"
-                    android:textSize="14sp"
-                    android:textColor="#FF9800"
-                    android:layout_marginTop="8dp"/>
+                    android:theme="@style/YellowRatingBar" /> <TextView
+                android:id="@+id/tvRatingStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="(Vui lòng chọn sao)"
+                android:textSize="14sp"
+                android:textColor="#FF9800"
+                android:layout_marginTop="8dp"/>
             </LinearLayout>
 
             <TextView

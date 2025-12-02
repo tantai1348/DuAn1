@@ -14,7 +14,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.DuAn1">
-
+        <activity
+            android:name=".fragment.fragment_invoice_detail"
+            android:exported="false" />
+        <activity
+            android:name=".fragment.fragment_invoice"
+            android:exported="false" />
         <activity
             android:name=".activity.admin.AdminActivity"
             android:exported="false" />
@@ -38,10 +43,10 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
     </application>
 
 </manifest>

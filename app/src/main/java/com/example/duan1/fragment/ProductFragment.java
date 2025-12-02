@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.duan1.Adapter.NavProductAdapter;
+import com.example.duan1.CartManager; // Import CartManager mới
 import com.example.duan1.R;
 import com.example.duan1.activity.ProductDetailActivity;
 import com.example.duan1.model.Product;
@@ -32,50 +33,58 @@ public class ProductFragment extends Fragment {
     private RecyclerView rcvProductGrid;
     private NavProductAdapter navProductAdapter;
 
-    // Hai danh sách: 1 chứa toàn bộ data, 1 chứa data đang hiển thị (để lọc tìm kiếm)
     private List<Product> productList;
     private List<Product> displayList;
 
     private EditText edtSearch;
     private View mView;
 
-    // Firebase
     private FirebaseFirestore db;
+    private CartManager cartManager; // Khai báo CartManager
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         mView = inflater.inflate(R.layout.nav_product, container, false);
 
-        // Khởi tạo Firestore
         db = FirebaseFirestore.getInstance();
+        cartManager = CartManager.getInstance(); // Khởi tạo CartManager
 
         initUi();
         return mView;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        // ✅ TẢI GIỎ HÀNG TỪ SHARED PREFERENCES MỖI KHI FRAGMENT HIỂN THỊ
+        // Điều này đảm bảo khi người dùng thêm sản phẩm từ màn hình này,
+        // họ đang tương tác với phiên bản giỏ hàng mới nhất.
+        if (getContext() != null) {
+            cartManager.loadCart(getContext());
+        }
     }
 
     private void initUi() {
         rcvProductGrid = mView.findViewById(R.id.rcvProductGrid);
         edtSearch = mView.findViewById(R.id.edtSearch);
 
-        // Setup RecyclerView (Grid 2 cột)
         GridLayoutManager gridLayoutManager = new GridLayoutManager(getActivity(), 2);
         rcvProductGrid.setLayoutManager(gridLayoutManager);
 
-        // Khởi tạo danh sách
         productList = new ArrayList<>();
         displayList = new ArrayList<>();
 
-        // Khởi tạo Adapter với danh sách hiển thị (displayList)
         navProductAdapter = new NavProductAdapter(displayList);
         rcvProductGrid.setAdapter(navProductAdapter);
 
-        // Load dữ liệu từ Firebase
         loadProductsFromFirebase();
 
-        // Xử lý sự kiện Click vào sản phẩm
+        // Xử lý sự kiện Click vào sản phẩm (Chuyển sang màn hình chi tiết)
         navProductAdapter.setOnItemClickListener((product, position) -> {
             Intent intent = new Intent(getActivity(), ProductDetailActivity.class);
+            // ✅ Đảm bảo đối tượng Product là Parcelable/Serializable để truyền qua Intent
             intent.putExtra("PRODUCT_DETAIL", product);
             startActivity(intent);
         });
@@ -102,16 +111,13 @@ public class ProductFragment extends Fragment {
                     displayList.clear();
 
                     for (DocumentSnapshot doc : queryDocumentSnapshots) {
-                        // Map dữ liệu vào Product
                         Product product = doc.toObject(Product.class);
 
-                        // Gán ID document
                         if (product != null) {
                             product.setId(doc.getId());
                             productList.add(product);
                         }
                     }
-                    // Ban đầu hiển thị tất cả
                     displayList.addAll(productList);
                     navProductAdapter.notifyDataSetChanged();
                 })
@@ -121,7 +127,6 @@ public class ProductFragment extends Fragment {
                 });
     }
 
-    // Hàm lọc sản phẩm theo tên hoặc thương hiệu
     private void filter(String text) {
         displayList.clear();
         if (text.isEmpty()) {
