@@ -5,12 +5,6 @@
     android:background="#F9F9F9">
 
     <!-- Thanh tiêu đề -->
-    <TextView
-        android:id="@+id/textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="git checkout -b " />
-
     <LinearLayout
         android:id="@+id/headerLayout"
         android:layout_width="match_parent"
