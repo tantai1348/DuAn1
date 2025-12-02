@@ -1,8 +1,8 @@
 package com.example.duan1.fragment;
 
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,11 +16,14 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.duan1.Adapter.ProductAdapter;
 import com.example.duan1.R;
+import com.example.duan1.activity.MainActivity; // Import MainActivity để chuyển tab
 import com.example.duan1.activity.ProductDetailActivity;
 import com.example.duan1.model.Product;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class HomeFragment extends Fragment {
@@ -30,58 +33,84 @@ public class HomeFragment extends Fragment {
     private List<Product> productList;
     private View mView;
 
+    // Khai báo Firestore
+    private FirebaseFirestore db;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        // 1. Inflate layout fragment_home.xml
         mView = inflater.inflate(R.layout.fragment_home, container, false);
 
-        // 2. Khởi tạo giao diện
-        initUi();
+        // Khởi tạo Firestore
+        db = FirebaseFirestore.getInstance();
 
+        initUi();
         return mView;
     }
 
     private void initUi() {
-        // Tìm RecyclerView theo ID trong file fragment_home.xml
         rcvProducts = mView.findViewById(R.id.rcvProducts);
-
-        // Sự kiện click "Xem tất cả" (Ví dụ: chuyển sang tab Sản phẩm)
-        mView.findViewById(R.id.tvSeeAll).setOnClickListener(v -> {
-            Toast.makeText(getActivity(), "Chuyển sang tab sản phẩm...", Toast.LENGTH_SHORT).show();
-            // Trong thực tế bạn có thể gọi hàm trong MainActivity để chuyển tab
-        });
 
         // Setup RecyclerView (Grid 2 cột)
         GridLayoutManager gridLayoutManager = new GridLayoutManager(getActivity(), 2);
         rcvProducts.setLayoutManager(gridLayoutManager);
         rcvProducts.setHasFixedSize(true);
 
-        // Load dữ liệu giả
-        loadMockData();
-
-        // Setup Adapter
+        // Khởi tạo list và adapter
+        productList = new ArrayList<>();
         productAdapter = new ProductAdapter(productList);
         rcvProducts.setAdapter(productAdapter);
 
-        // Xử lý sự kiện Click vào sản phẩm
+        // Load dữ liệu từ Firebase thay vì MockData
+        loadProductsFromFirebase();
+
+        // Xử lý sự kiện Click vào sản phẩm (Chuyển sang trang chi tiết)
         productAdapter.setOnItemClickListener((product, position) -> {
             goToDetail(product);
         });
+
+        // Xử lý sự kiện click "Xem tất cả" -> Chuyển sang tab Sản phẩm
+        mView.findViewById(R.id.tvSeeAll).setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                // Tìm BottomNav trong MainActivity và chọn tab Sản phẩm
+                BottomNavigationView bottomNav = getActivity().findViewById(R.id.bottomNav);
+                if (bottomNav != null) {
+                    bottomNav.setSelectedItemId(R.id.nav_products);
+                }
+            }
+        });
+    }
+
+    private void loadProductsFromFirebase() {
+        // Lấy dữ liệu từ collection "products"
+        db.collection("products")
+                .limit(10) // Chỉ lấy 10 sản phẩm hiển thị ở trang chủ cho nhẹ
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    productList.clear();
+                    for (DocumentSnapshot doc : queryDocumentSnapshots) {
+                        // Map dữ liệu vào Model Product
+                        Product product = doc.toObject(Product.class);
+
+                        // QUAN TRỌNG: Gán ID document vào object
+                        if (product != null) {
+                            product.setId(doc.getId());
+                            productList.add(product);
+                        }
+                    }
+                    // Cập nhật giao diện
+                    productAdapter.notifyDataSetChanged();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getActivity(), "Lỗi tải sản phẩm: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Log.e("HomeFragment", "Error loading products", e);
+                });
     }
 
     private void goToDetail(Product product) {
         Intent intent = new Intent(getActivity(), ProductDetailActivity.class);
+        // Truyền object Product đã có đầy đủ ID và thông tin
         intent.putExtra("PRODUCT_DETAIL", product);
         startActivity(intent);
-    }
-
-    private void loadMockData() {
-        productList = new ArrayList<>();
-        // Thêm dữ liệu mẫu cho Trang Chủ
-        productList.add(new Product("H01", "Chanel No.5", R.drawable.product_1, 150.0, "Hương thơm huyền thoại...", "Chanel", "Pháp", 4.8f, 200, Arrays.asList("50ml", "100ml"), Color.LTGRAY));
-        productList.add(new Product("H02", "Dior Sauvage", R.drawable.product_2, 130.0, "Mạnh mẽ và nam tính...", "Dior", "Pháp", 4.7f, 150, Arrays.asList("100ml"), Color.LTGRAY));
-        productList.add(new Product("H03", "Gucci Bloom", R.drawable.nuochoagiaodien3, 110.0, "Hương hoa cỏ tự nhiên...", "Gucci", "Ý", 4.5f, 90, Arrays.asList("30ml", "50ml"), Color.LTGRAY));
-        productList.add(new Product("H04", "Versace Eros", R.drawable.nuochoagiaodien4, 95.0, "Vị thần tình yêu...", "Versace", "Ý", 4.6f, 120, Arrays.asList("100ml", "200ml"), Color.LTGRAY));
     }
 }

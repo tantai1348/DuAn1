@@ -9,20 +9,20 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.duan1.model.Product; // Đã đổi sang model Product
+import com.bumptech.glide.Glide; // Nhớ thêm import Glide
 import com.example.duan1.R;
+import com.example.duan1.model.Product;
 
 import java.util.List;
 
-// Đổi tên từ trangchu_productAdapter thành ProductAdapter
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductViewHolder> {
 
-    private List<Product> productList; // Sử dụng model Product mới
+    private List<Product> productList;
     private OnItemClickListener listener;
 
     // Interface cho click listener
     public interface OnItemClickListener {
-        void onItemClick(Product product, int position); // Trả về đối tượng Product
+        void onItemClick(Product product, int position);
     }
 
     // Constructor
@@ -38,7 +38,6 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     @NonNull
     @Override
     public ProductViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        // Inflate layout cho mỗi item
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_trangchu_product, parent, false);
         return new ProductViewHolder(view);
@@ -46,19 +45,24 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
 
     @Override
     public void onBindViewHolder(@NonNull ProductViewHolder holder, int position) {
-        // Lấy sản phẩm tại vị trí position
         Product product = productList.get(position);
+        if (product == null) return;
 
-        // Set hình ảnh sản phẩm (Khi dùng Firebase, bạn sẽ dùng Glide/Picasso ở đây)
-        holder.imgProduct.setImageResource(product.getImageResource());
-
-        // Set tên sản phẩm
-        holder.tvProductName.setText(product.getName());
-
-        // Set màu nền cho phần tên (nếu có)
-        if (product.getBackgroundColor() != 0) {
-            holder.tvProductName.setBackgroundColor(product.getBackgroundColor());
+        // 1. SỬA: Load ảnh bằng Glide (thay vì setImageResource)
+        if (product.getImageUrl() != null && !product.getImageUrl().isEmpty()) {
+            Glide.with(holder.itemView.getContext())
+                    .load(product.getImageUrl())
+                    .placeholder(R.drawable.product_1) // Ảnh chờ
+                    .error(R.drawable.product_1)       // Ảnh lỗi
+                    .into(holder.imgProduct);
+        } else {
+            holder.imgProduct.setImageResource(R.drawable.product_1);
         }
+
+        // 2. SỬA: getName() -> getProductName()
+        holder.tvProductName.setText(product.getProductName());
+
+        // (Đã xóa phần setBackgroundColor vì Model mới không có trường này)
 
         // Xử lý sự kiện click
         holder.itemView.setOnClickListener(v -> {
@@ -70,11 +74,15 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
 
     @Override
     public int getItemCount() {
-        // Trả về số lượng sản phẩm
         return productList != null ? productList.size() : 0;
     }
 
-    // ViewHolder class
+    // Method để cập nhật danh sách sản phẩm
+    public void updateData(List<Product> newProductList) {
+        this.productList = newProductList;
+        notifyDataSetChanged();
+    }
+
     public static class ProductViewHolder extends RecyclerView.ViewHolder {
         ImageView imgProduct;
         TextView tvProductName;
@@ -84,11 +92,5 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
             imgProduct = itemView.findViewById(R.id.imgProduct);
             tvProductName = itemView.findViewById(R.id.tvProductName);
         }
-    }
-
-    // Method để cập nhật danh sách sản phẩm (hữu ích khi dùng Firebase)
-    public void updateData(List<Product> newProductList) {
-        this.productList = newProductList;
-        notifyDataSetChanged();
     }
 }
