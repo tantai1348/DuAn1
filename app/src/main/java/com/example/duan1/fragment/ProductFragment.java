@@ -1,14 +1,15 @@
 package com.example.duan1.fragment;
 
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -16,74 +17,131 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-// Import Adapter mới
 import com.example.duan1.Adapter.NavProductAdapter;
+import com.example.duan1.CartManager; // Import CartManager mới
 import com.example.duan1.R;
 import com.example.duan1.activity.ProductDetailActivity;
 import com.example.duan1.model.Product;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class ProductFragment extends Fragment {
 
     private RecyclerView rcvProductGrid;
-    // Đổi sang dùng NavProductAdapter
     private NavProductAdapter navProductAdapter;
+
     private List<Product> productList;
+    private List<Product> displayList;
+
     private EditText edtSearch;
     private View mView;
+
+    private FirebaseFirestore db;
+    private CartManager cartManager; // Khai báo CartManager
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         mView = inflater.inflate(R.layout.nav_product, container, false);
+
+        db = FirebaseFirestore.getInstance();
+        cartManager = CartManager.getInstance(); // Khởi tạo CartManager
+
         initUi();
         return mView;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        // ✅ TẢI GIỎ HÀNG TỪ SHARED PREFERENCES MỖI KHI FRAGMENT HIỂN THỊ
+        // Điều này đảm bảo khi người dùng thêm sản phẩm từ màn hình này,
+        // họ đang tương tác với phiên bản giỏ hàng mới nhất.
+        if (getContext() != null) {
+            cartManager.loadCart(getContext());
+        }
     }
 
     private void initUi() {
         rcvProductGrid = mView.findViewById(R.id.rcvProductGrid);
         edtSearch = mView.findViewById(R.id.edtSearch);
 
-        // Setup RecyclerView (Grid 2 cột)
         GridLayoutManager gridLayoutManager = new GridLayoutManager(getActivity(), 2);
         rcvProductGrid.setLayoutManager(gridLayoutManager);
 
-        // Load dữ liệu giả
-        loadMockData();
+        productList = new ArrayList<>();
+        displayList = new ArrayList<>();
 
-        // --- KHỞI TẠO ADAPTER MỚI ---
-        navProductAdapter = new NavProductAdapter(productList);
+        navProductAdapter = new NavProductAdapter(displayList);
         rcvProductGrid.setAdapter(navProductAdapter);
 
-        // Xử lý sự kiện Click (Adapter mới cũng cần set listener)
+        loadProductsFromFirebase();
+
+        // Xử lý sự kiện Click vào sản phẩm (Chuyển sang màn hình chi tiết)
         navProductAdapter.setOnItemClickListener((product, position) -> {
             Intent intent = new Intent(getActivity(), ProductDetailActivity.class);
-            // Vì vẫn dùng Model Product nên dòng này hoạt động hoàn hảo
+            // ✅ Đảm bảo đối tượng Product là Parcelable/Serializable để truyền qua Intent
             intent.putExtra("PRODUCT_DETAIL", product);
             startActivity(intent);
         });
 
-        // Xử lý tìm kiếm (Giữ nguyên)
+        // Xử lý tìm kiếm
         edtSearch.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
             @Override
-            public void afterTextChanged(Editable s) {}
+            public void afterTextChanged(Editable s) {
+                filter(s.toString());
+            }
         });
     }
 
-    private void loadMockData() {
-        productList = new ArrayList<>();
-        // Dữ liệu mẫu (Như cũ)
-        productList.add(new Product("P01", "Rose Goldea", R.drawable.product_1, 229.00, "Mô tả...", "BVLGARI", "Ý", 4.5f, 85, Arrays.asList("50ml"), 0));
-        productList.add(new Product("P02", "Happy Spirit", R.drawable.product_2, 249.00, "Mô tả...", "Chopard", "Pháp", 4.7f, 120, Arrays.asList("75ml"), 0));
-        productList.add(new Product("P03", "Idol", R.drawable.nuochoa_nu, 109.00, "Mô tả...", "Lancome", "Pháp", 4.3f, 200, Arrays.asList("50ml", "75ml"), 0));
-        productList.add(new Product("P04", "Sauvage", R.drawable.nuochoa_nam, 219.00, "Mô tả...", "Dior", "Pháp", 4.8f, 99, Arrays.asList("100ml"), 0));
-        // Thêm các sản phẩm khác...
+    private void loadProductsFromFirebase() {
+        db.collection("products")
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    productList.clear();
+                    displayList.clear();
+
+                    for (DocumentSnapshot doc : queryDocumentSnapshots) {
+                        Product product = doc.toObject(Product.class);
+
+                        if (product != null) {
+                            product.setId(doc.getId());
+                            productList.add(product);
+                        }
+                    }
+                    displayList.addAll(productList);
+                    navProductAdapter.notifyDataSetChanged();
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getActivity(), "Lỗi tải dữ liệu: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Log.e("ProductFragment", "Error loading products", e);
+                });
+    }
+
+    private void filter(String text) {
+        displayList.clear();
+        if (text.isEmpty()) {
+            displayList.addAll(productList);
+        } else {
+            text = text.toLowerCase();
+            for (Product item : productList) {
+                String name = item.getProductName() != null ? item.getProductName().toLowerCase() : "";
+                String brand = item.getBrand() != null ? item.getBrand().toLowerCase() : "";
+
+                if (name.contains(text) || brand.contains(text)) {
+                    displayList.add(item);
+                }
+            }
+        }
+        navProductAdapter.notifyDataSetChanged();
     }
 }

@@ -1,16 +1,13 @@
 plugins {
     alias(libs.plugins.android.application)
 
-    // Add the Google services Gradle plugin
+    // Google services
     id("com.google.gms.google-services")
-
 }
 
 android {
     namespace = "com.example.duan1"
-    compileSdk {
-        version = release(36)
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.duan1"
@@ -42,19 +39,25 @@ dependencies {
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
+    implementation(libs.firebase.crashlytics.buildtools)
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
     implementation("androidx.cardview:cardview:1.0.0")
-    // Import the Firebase BoM
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+
+    // Firebase BoM (để quản lý version)
     implementation(platform("com.google.firebase:firebase-bom:34.5.0"))
 
-
-    // TODO: Add the dependencies for Firebase products you want to use
-    // When using the BoM, don't specify versions in Firebase dependencies
+    // Firebase Analytics
     implementation("com.google.firebase:firebase-analytics")
 
+    // Firebase Auth (để dùng createUserWithEmailAndPassword)
+    implementation("com.google.firebase:firebase-auth")
 
-    // Add the dependencies for any other desired Firebase products
-    // https://firebase.google.com/docs/android/setup#available-libraries
+    // Firebase Firestore
+    implementation("com.google.firebase:firebase-firestore")
+
+    implementation("com.google.code.gson:gson:2.10.1")
+
 }

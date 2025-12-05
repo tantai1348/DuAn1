@@ -1,0 +1,21 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_admin_home"
+        android:icon="@drawable/fragment_home"
+        android:title="Trang chủ" />
+
+    <item
+        android:id="@+id/nav_admin_product"
+        android:icon="@drawable/icon_sp"
+        android:title="Quản lí SP" />
+
+    <item
+        android:id="@+id/nav_admin_customer"
+        android:icon="@drawable/icon_kh"
+        android:title="Quản lí KH" />
+
+    <item
+        android:id="@+id/nav_admin_profile"
+        android:icon="@drawable/fragment_iconuser"
+        android:title="Quản lí" />
+</menu>
