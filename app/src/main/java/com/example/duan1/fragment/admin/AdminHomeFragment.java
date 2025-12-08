@@ -70,5 +70,11 @@ public class AdminHomeFragment extends Fragment {
                 }
             }
         });
+        llStatsManagement.setOnClickListener(v -> {
+            AdminStatisticsFragment statsFragment = new AdminStatisticsFragment();
+            if (getActivity() instanceof AdminActivity) {
+                ((AdminActivity) getActivity()).replaceFragmentWithBackStack(statsFragment);
+            }
+        });
     }
 }
