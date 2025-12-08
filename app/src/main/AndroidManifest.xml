@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
@@ -15,13 +14,47 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.DuAn1">
-
+        <activity android:name=".activity.OrderHistoryActivity"
+            android:exported="false" />
         <activity
-            android:name=".activity.ProductDetailActivity"
+            android:name=".activity.admin.AdminActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.admin.AddOrEditProductActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.admin.AddOrEditCustomerActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.admin.AddOrEditCategoryActivity"
             android:exported="false" />
 
         <activity
+            android:name=".activity.DangKyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.DangNhapActivity"
+            android:exported="false" />
+        <activity
             android:name=".activity.MainActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.ProductDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.WriteReviewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.PaymentActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.InvoiceDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.ReviewListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.manhinhcho"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
