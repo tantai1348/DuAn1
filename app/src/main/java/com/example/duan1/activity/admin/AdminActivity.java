@@ -24,7 +24,7 @@ public class AdminActivity extends AppCompatActivity {
 
         bottomNavAdmin = findViewById(R.id.bottomNavAdmin);
 
-        // Xử lý sự kiện chọn tab
+        // Xử lý sự kiện chọn tab Bottom Navigation
         bottomNavAdmin.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
 
@@ -32,11 +32,10 @@ public class AdminActivity extends AppCompatActivity {
                 replaceFragment(new AdminHomeFragment());
                 return true;
             } else if (itemId == R.id.nav_admin_product) {
-                //SỬA: Đã bỏ comment và gọi AdminProductFragment
                 replaceFragment(new AdminProductFragment());
                 return true;
             } else if (itemId == R.id.nav_admin_customer) {
-                replaceFragment(new AdminCustomerFragment()); // Chưa làm thì tạm để comment
+                replaceFragment(new AdminCustomerFragment());
                 return true;
             } else if (itemId == R.id.nav_admin_profile) {
                 replaceFragment(new ProfileFragment()); // Admin dùng chung profile với user
@@ -45,18 +44,24 @@ public class AdminActivity extends AppCompatActivity {
             return false;
         });
 
-        // Mặc định hiển thị Home khi mở
+        // Mặc định hiển thị Home khi mở app
         if (savedInstanceState == null) {
             replaceFragment(new AdminHomeFragment());
             bottomNavAdmin.setSelectedItemId(R.id.nav_admin_home);
         }
     }
-
     private void replaceFragment(Fragment fragment) {
         FragmentManager fragmentManager = getSupportFragmentManager();
         FragmentTransaction fragmentTransaction = fragmentManager.beginTransaction();
-        // ID này phải trùng với FrameLayout trong activity_main_admin.xml
         fragmentTransaction.replace(R.id.frame_layout_admin, fragment);
+        fragmentTransaction.commit();
+    }
+
+    public void replaceFragmentWithBackStack(Fragment fragment) {
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        FragmentTransaction fragmentTransaction = fragmentManager.beginTransaction();
+        fragmentTransaction.replace(R.id.frame_layout_admin, fragment);
+        fragmentTransaction.addToBackStack(null); // Lưu trạng thái
         fragmentTransaction.commit();
     }
 }

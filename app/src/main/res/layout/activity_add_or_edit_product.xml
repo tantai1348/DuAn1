@@ -32,50 +32,69 @@
             android:layout_centerInParent="true"/>
     </RelativeLayout>
 
-    <EditText
-        android:id="@+id/edtName"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Tên sản phẩm"
-        android:layout_marginBottom="12dp"/>
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-    <EditText
-        android:id="@+id/edtBrand"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Thương hiệu (Brand)"
-        android:layout_marginBottom="12dp"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <EditText
-        android:id="@+id/edtPrice"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Giá tiền (số)"
-        android:inputType="numberDecimal"
-        android:layout_marginBottom="12dp"/>
+            <EditText
+                android:id="@+id/edtName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Tên sản phẩm"
+                android:layout_marginBottom="12dp"/>
 
-    <EditText
-        android:id="@+id/edtQuantity"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Số lượng kho"
-        android:inputType="number"
-        android:layout_marginBottom="12dp"/>
+            <EditText
+                android:id="@+id/edtBrand"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Thương hiệu (Brand)"
+                android:layout_marginBottom="12dp"/>
 
-    <EditText
-        android:id="@+id/edtImageUrl"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Link ảnh (URL)"
-        android:layout_marginBottom="12dp"/>
+            <EditText
+                android:id="@+id/edtPrice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Giá tiền (số)"
+                android:inputType="numberDecimal"
+                android:layout_marginBottom="12dp"/>
 
-    <EditText
-        android:id="@+id/edtDescription"
-        android:layout_width="match_parent"
-        android:layout_height="100dp"
-        android:hint="Mô tả sản phẩm"
-        android:gravity="top"
-        android:layout_marginBottom="20dp"/>
+            <EditText
+                android:id="@+id/edtQuantity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Số lượng kho"
+                android:inputType="number"
+                android:layout_marginBottom="12dp"/>
+
+            <EditText
+                android:id="@+id/edtImageUrl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Link ảnh (URL)"
+                android:layout_marginBottom="12dp"/>
+
+            <EditText
+                android:id="@+id/edtSizes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Các size (vd: 50ml, 100ml)"
+                android:layout_marginBottom="12dp"/>
+
+            <EditText
+                android:id="@+id/edtDescription"
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                android:hint="Mô tả sản phẩm"
+                android:gravity="top"
+                android:layout_marginBottom="20dp"/>
+        </LinearLayout>
+    </ScrollView>
 
     <Button
         android:id="@+id/btnSave"

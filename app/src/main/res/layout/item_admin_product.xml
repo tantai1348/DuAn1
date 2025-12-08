@@ -19,7 +19,7 @@
             android:id="@+id/cvImageContainer"
             android:layout_width="90dp"
             android:layout_height="90dp"
-            app:cardBackgroundColor="#F3D1C9"
+            app:cardBackgroundColor="#F8F7F7"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:layout_constraintBottom_toBottomOf="parent"

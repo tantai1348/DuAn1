@@ -145,14 +145,13 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Thể loại"
+                android:text="Thương hiệu"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="#000000"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="20dp"
                 android:layout_marginBottom="12dp"/>
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -162,11 +161,15 @@
                 android:paddingEnd="16dp">
 
                 <LinearLayout
+                    android:id="@+id/btnDior"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
                     <androidx.cardview.widget.CardView
                         android:layout_width="60dp"
@@ -182,17 +185,23 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Nam"
+                        android:text="DIOR"
+                        android:textStyle="bold"
                         android:textSize="12sp"
                         android:textColor="#000000"
                         android:layout_marginTop="8dp"/>
                 </LinearLayout>
+
                 <LinearLayout
+                    android:id="@+id/btnChanel"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
                     <androidx.cardview.widget.CardView
                         android:layout_width="60dp"
@@ -208,17 +217,23 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Nữ"
+                        android:text="CHANEL"
+                        android:textStyle="bold"
                         android:textSize="12sp"
                         android:textColor="#000000"
                         android:layout_marginTop="8dp"/>
                 </LinearLayout>
+
                 <LinearLayout
+                    android:id="@+id/btnGucci"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
                     <androidx.cardview.widget.CardView
                         android:layout_width="60dp"
@@ -234,17 +249,23 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Unisex"
+                        android:text="GUCCI"
+                        android:textStyle="bold"
                         android:textSize="12sp"
                         android:textColor="#000000"
                         android:layout_marginTop="8dp"/>
                 </LinearLayout>
+
                 <LinearLayout
+                    android:id="@+id/btnBestSeller"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
                     <androidx.cardview.widget.CardView
                         android:layout_width="60dp"
@@ -261,10 +282,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Bán chạy"
+                        android:textStyle="bold"
                         android:textSize="12sp"
                         android:textColor="#000000"
                         android:layout_marginTop="8dp"/>
                 </LinearLayout>
+
             </LinearLayout>
 
             <LinearLayout

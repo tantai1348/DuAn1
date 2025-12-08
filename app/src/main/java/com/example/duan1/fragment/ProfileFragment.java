@@ -24,7 +24,8 @@ public class ProfileFragment extends Fragment {
 
     private View mView;
     private TextView tvUserName, tvUserEmail;
-    private LinearLayout layoutEditProfile, layoutOrderHistory, layoutLogout;
+    // ⭐ ĐÃ THÊM layoutRatings
+    private LinearLayout layoutEditProfile, layoutOrderHistory, layoutLogout, layoutRatings;
     private ImageView btnBack;
 
     // Firebase
@@ -56,7 +57,8 @@ public class ProfileFragment extends Fragment {
         layoutLogout = mView.findViewById(R.id.layoutLogout);
         btnBack = mView.findViewById(R.id.btnBack);
 
-        // Bạn có thể ánh xạ thêm các layout khác (Favorites, Ratings, Settings) nếu cần
+        // ⭐ ÁNH XẠ layoutRatings
+        layoutRatings = mView.findViewById(R.id.layoutRatings);
     }
 
     private void getUserInfo() {
@@ -100,8 +102,19 @@ public class ProfileFragment extends Fragment {
 
         // Xử lý Lịch sử đơn hàng
         layoutOrderHistory.setOnClickListener(v -> {
-            Toast.makeText(getActivity(), "Xem lịch sử đơn hàng", Toast.LENGTH_SHORT).show();
+            // Mở màn hình lịch sử
+            Intent intent = new Intent(getActivity(), com.example.duan1.activity.OrderHistoryActivity.class);
+            startActivity(intent);
         });
+
+        // ⭐ LISTENER CHO ĐÁNH GIÁ SẢN PHẨM: Chuyển hướng đến màn hình Lịch sử Đơn hàng
+        layoutRatings.setOnClickListener(v -> {
+            // Mở màn hình lịch sử. Từ đó, người dùng có thể chọn đơn hàng đã mua để đánh giá
+            Intent intent = new Intent(getActivity(), com.example.duan1.activity.OrderHistoryActivity.class);
+            Toast.makeText(getActivity(), "Chọn đơn hàng đã mua để viết đánh giá", Toast.LENGTH_SHORT).show();
+            startActivity(intent);
+        });
+
 
         // Nút Back (Trong Fragment menu chính thì nút này thường ẩn hoặc không làm gì)
         btnBack.setOnClickListener(v -> {

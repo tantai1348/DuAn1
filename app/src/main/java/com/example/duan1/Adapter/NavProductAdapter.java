@@ -101,6 +101,7 @@ public class NavProductAdapter extends RecyclerView.Adapter<NavProductAdapter.Na
     }
 
     // Phương thức updateData để hỗ trợ tìm kiếm/lọc
+
     public void updateData(List<Product> newProductList) {
         this.productList = newProductList;
         notifyDataSetChanged();
@@ -121,4 +122,5 @@ public class NavProductAdapter extends RecyclerView.Adapter<NavProductAdapter.Na
             imgHeartItem = itemView.findViewById(R.id.imgHeartItem);
         }
     }
+
 }

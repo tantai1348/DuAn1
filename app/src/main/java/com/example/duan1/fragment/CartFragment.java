@@ -1,5 +1,6 @@
 package com.example.duan1.fragment;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,78 +9,107 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.duan1.Adapter.CartAdapter;
 import com.example.duan1.R;
-import com.example.duan1.model.OrderItem;
 import com.example.duan1.activity.CartManager;
-import java.text.NumberFormat;
+import com.example.duan1.activity.PaymentActivity;
+import com.example.duan1.dao.FirestoreCallback;
+import com.example.duan1.dao.InvoiceDAO; // Import DAO mới
+import com.example.duan1.model.Invoice; // Import Model mới
+import com.example.duan1.model.OrderItem;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
-import java.util.ArrayList;
+import java.text.NumberFormat;
 import java.util.List;
-import java.util.Locale; // Import này đã tồn tại
+import java.util.Locale;
 
 public class CartFragment extends Fragment {
 
-    private RecyclerView recyclerView;
+    private View mView;
+    private RecyclerView recyclerViewCart;
     private TextView tvTongTien;
     private Button btnThanhToan;
-    private CartAdapter adapter;
-    private List<OrderItem> cartList = new ArrayList<>();
+    private CartAdapter cartAdapter;
 
-    public CartFragment() {}
-
+    @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_cart, container, false);
-
-        recyclerView = view.findViewById(R.id.recyclerViewCart);
-        tvTongTien = view.findViewById(R.id.tvTongTien);
-        btnThanhToan = view.findViewById(R.id.btnThanhToan);
-
-        // ✅ LẤY DỮ LIỆU TỪ CARTMANAGER STATIC
-        this.cartList = CartManager.cartList;
-
-        // Truyền hàm updateTotal vào Adapter để cập nhật tổng tiền mỗi khi số lượng thay đổi
-        adapter = new CartAdapter(cartList, this::updateTotal);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        recyclerView.setAdapter(adapter);
-
-        updateTotal();
-
-        btnThanhToan.setOnClickListener(v -> {
-            if (cartList.isEmpty()) {
-                Toast.makeText(getContext(), "Giỏ hàng trống. Không thể thanh toán.", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(getContext(), "Thanh toán thành công!", Toast.LENGTH_SHORT).show();
-                // Logic xử lý thanh toán thực tế sẽ ở đây
-            }
-        });
-
-        return view;
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        mView = inflater.inflate(R.layout.fragment_cart, container, false);
+        initUi();
+        setupRecyclerView();
+        updateTotalPrice();
+        return mView;
     }
 
-    private void updateTotal() {
-        double total = 0;
-        for (OrderItem item : cartList) {
-            // Sử dụng getTotal() hoặc getTotalPrice() tùy thuộc vào hàm nào bạn dùng để tính tổng giá trị của item
-            // Hàm getTotal() trong OrderItem là cách tính lại tổng: return this.unitPrice * this.quantity;
-            total += item.getTotal();
+    private void initUi() {
+        recyclerViewCart = mView.findViewById(R.id.recyclerViewCart);
+        tvTongTien = mView.findViewById(R.id.tvTongTien);
+        btnThanhToan = mView.findViewById(R.id.btnThanhToan);
+
+        // Sự kiện nút Back
+        View btnBack = mView.findViewById(R.id.icBack);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> {
+                if (getActivity() != null) getActivity().getOnBackPressedDispatcher().onBackPressed();
+            });
         }
 
-        // ✅ SỬA ĐỊNH DẠNG TIỀN TỆ SANG ĐÔ LA MỸ ($)
+        // --- SỰ KIỆN NÚT THANH TOÁN ---
+        btnThanhToan.setOnClickListener(v -> handleCheckout());
+    }
+
+    private void setupRecyclerView() {
+        List<OrderItem> cartList = CartManager.getCartList();
+        cartAdapter = new CartAdapter(cartList, this::updateTotalPrice);
+        recyclerViewCart.setLayoutManager(new LinearLayoutManager(getContext()));
+        recyclerViewCart.setAdapter(cartAdapter);
+    }
+
+    private void updateTotalPrice() {
+        double total = CartManager.getTotalPrice();
         NumberFormat format = NumberFormat.getCurrencyInstance(Locale.US);
-        // Đảm bảo có 2 số thập phân (ví dụ: $1,234.00)
-        format.setMaximumFractionDigits(2);
-        format.setMinimumFractionDigits(2);
+        tvTongTien.setText(format.format(total));
 
-        String formattedTotal = format.format(total);
+        // Ẩn hiện nút thanh toán tùy theo giỏ hàng có trống không
+        boolean isEmpty = CartManager.getCartList().isEmpty();
+        btnThanhToan.setEnabled(!isEmpty);
+        btnThanhToan.setAlpha(isEmpty ? 0.5f : 1.0f);
+    }
 
-        // Hiển thị kết quả (ví dụ: Tổng cộng: $458.00)
-        tvTongTien.setText(String.format("Tổng cộng: %s", formattedTotal));
+    // --- HÀM XỬ LÝ THANH TOÁN ---
+    private void handleCheckout() {
+        List<OrderItem> cartList = CartManager.getCartList();
+
+        // 1. Kiểm tra giỏ hàng
+        if (cartList.isEmpty()) {
+            Toast.makeText(getContext(), "Giỏ hàng trống!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // 2. Kiểm tra đăng nhập
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            Toast.makeText(getContext(), "Bạn cần đăng nhập để thanh toán", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // --- SỬA ĐỔI: CHUYỂN HƯỚNG SANG PAYMENT ACTIVITY ---
+        // Chuẩn bị dữ liệu tổng tiền để truyền sang màn hình thanh toán
+        double totalAmount = CartManager.getTotalPrice();
+
+        Intent intent = new Intent(getContext(), PaymentActivity.class);
+        intent.putExtra("TOTAL_AMOUNT", totalAmount);
+        // Có thể truyền thêm các thông tin khác nếu cần cho màn hình thanh toán
+        startActivity(intent);
+
+        // Đã xóa phần gọi InvoiceDAO.createInvoice() cũ
+        // Chức năng này sẽ được chuyển sang PaymentActivity sau khi thanh toán thành công.
     }
 }
